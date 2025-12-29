@@ -1,15 +1,53 @@
-# What is this?
+// This is a simple example of how to use the Highrise SDK to create a bot.
+const { Highrise, Events } = require("highrise.sdk");
 
-The github.dev web-based editor is a lightweight editing experience that runs entirely in your browser. You can navigate files and source code repositories from GitHub, and make and commit code changes.
+// Change the token and room to your own.
+const token = "change-me";
+const room = "change-me";
 
-There are two ways to go directly to a VS Code environment in your browser and start coding:
+// Create a new instance of the Highrise class.
+const bot = new Highrise({
+  Events: [
+    Events.Messages,
+    Events.Joins,
+    Events.Leaves,
+    Events.DirectMessages
+  ],
+  AutoFetchMessages: true, // Fetches messages on direct message events.
+  Cache: true // Caches players in the room.
+});
 
-* Press the . key on any repository or pull request.
-* Swap `.com` with `.dev` in the URL. For example, this repo https://github.com/github/dev becomes http://github.dev/github/dev
+// Listen for the ready event.
+bot.on('ready', (session) => {
+  console.log(`Bot is now online in ${session.room_info.room_name}.`.cyan);
+});
 
-Preview the gif below to get a quick demo of github.dev in action.
+// Listen for chatCreate events.
+bot.on("chatCreate", (user, message) => {
+  console.log(`[CHAT]: ${user.username}:${user.id} - ${message}`);
+});
 
-![github dev](https://user-images.githubusercontent.com/856858/130119109-4769f2d7-9027-4bc4-a38c-10f297499e8f.gif)
+// Listen for directMessage events.
+bot.on("messageCreate", (user_id, data, message) => {
+  console.log(`[DIRECT MESSAGE]: ${user_id}:${data.id} - ${message}`);
+});
 
-# Why?
-It’s a quick way to edit and navigate code. It's especially useful if you want to edit multiple files at a time or take advantage of all the powerful code editing features of Visual Studio Code when making a quick change. For more information, see our [documentation](https://github.co/codespaces-editor-help).
+// Listen for playerJoin events.
+bot.on('playerJoin', (user) => {
+  console.log(`[PLAYER JOINED]: ${user.username}:${user.id}`);
+});
+
+// Listen for playerLeave events.
+bot.on('playerLeave', (user) => {
+  console.log(`[PLAYER LEFT]: ${user.username}:${user.id}`);
+});
+
+// Listen for unhandledRejection events.
+// This is useful for catching errors that are not handled.
+process.on('unhandledRejection', async (err, promise) => {
+  console.error(`[ANTI-CRASH] Unhandled Rejection: ${err}`.red);
+  console.error(promise);
+});
+
+// Login to the room.
+bot.login(token, room);
